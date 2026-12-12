@@ -498,7 +498,7 @@
   <div class="card">
     <img class="app-icon" src="icons/folio.svg" alt="" width="56" height="56" loading="lazy">
     <div class="head"><h2>Folio</h2></div>
-    <p>Lettore PDF minimale: libreria con tutti i PDF del dispositivo (ricerca, ordinamento, vista a griglia con anteprime, lista o lista compatta; tieni premuto su un documento per le opzioni, tra cui eliminarlo dal dispositivo), apertura dei PDF protetti da password, zoom a due dita, evidenziazioni che restano quando riapri il documento, note, testo e immagini sulle pagine (spostabili e ridimensionabili), Annulla/Ripeti, Stampa e "Salva con nome" scegliendo le pagine da tenere. Compare in "Apri con" per i file PDF.</p>
+    <p>Lettore PDF minimale: libreria con tutti i PDF del dispositivo (ricerca, ordinamento, vista a griglia con anteprime, lista o lista compatta; tieni premuto su un documento per le opzioni, tra cui eliminarlo dal dispositivo), apertura dei PDF protetti da password, zoom a due dita, evidenziazioni che restano quando riapri il documento, note, testo e immagini sulle pagine (spostabili e ridimensionabili), Annulla/Ripeti, Stampa e "Salva con nome" scegliendo le pagine da tenere. Ricerca di una parola nel testo, lettura notturna o seppia, firma disegnata a mano, unione e riordino delle pagine di più PDF, condivisione dalla libreria. Compare in "Apri con" per i file PDF.</p>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/ettorecammarata/app-store/releases/download/folio/Folio.apk">Scarica ultima versione</a>
       <a class="btn btn-secondary" href="https://github.com/ettorecammarata/app-store/releases/tag/folio">Dettagli</a>
@@ -675,7 +675,7 @@
     for (const release of releases) {
       for (const asset of release.assets) {
         const version = (asset.label || '').match(/\(versione ([^)]+)\)$/);
-        assets[release.tag_name + '/' + asset.name] = {
+        assets[(release.tag_name + '/' + asset.name).toLowerCase()] = {
           date: new Date(asset.created_at),
           version: version && version[1]
         };
@@ -686,7 +686,7 @@
       // Le app con più file (es. Authara Android + Windows) mostrano il caricamento più recente
       let latest = null;
       for (const link of card.querySelectorAll('a[href*="/releases/download/"]')) {
-        const asset = assets[link.getAttribute('href').split('/releases/download/')[1]];
+        const asset = assets[link.getAttribute('href').split('/releases/download/')[1].toLowerCase()];
         if (asset && (!latest || asset.date > latest.date)) latest = asset;
       }
       if (!latest) continue;
