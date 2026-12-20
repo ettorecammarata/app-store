@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sky IPTV Player - Configuratore playlist</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --border: #e2e2e6;
+    --text: #1c1c1f;
+    --text-muted: #6b6b74;
+    --accent: #3661eb;
+    --accent-text: #ffffff;
+    --danger: #d4343f;
+    --ok: #1f8a4c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15151a;
+      --surface: #1f1f26;
+      --border: #302f3a;
+      --text: #f0f0f3;
+      --text-muted: #a3a3ad;
+      --accent: #6d8bff;
+      --accent-text: #101018;
+      --danger: #ff6b74;
+      --ok: #4fd18b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  header p { color: var(--text-muted); margin: 0 0 24px; font-size: 0.95rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .card .hint { color: var(--text-muted); font-size: 0.875rem; margin: 0 0 16px; }
+  ol.steps { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; }
+  ol.steps li { margin-bottom: 4px; }
+  label { display: block; font-size: 0.875rem; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=password], input[type=url] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input.mac { font-family: ui-monospace, Consolas, monospace; letter-spacing: 1px; text-transform: uppercase; }
+  .tabs { display: flex; gap: 8px; margin: 8px 0 4px; }
+  .tabs button {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tabs button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn {
+    display: inline-block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .msg { margin-top: 12px; font-size: 0.9rem; min-height: 1.2em; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--danger); }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 32px; }
+  footer em { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sky IPTV Player - Configuratore</h1>
+    <p>Aggiungi le tue playlist all'app usando il codice MAC mostrato nella schermata iniziale.</p>
+  </header>
+
+  <section class="card">
+    <h2>Come funziona</h2>
+    <ol class="steps">
+      <li>Apri Sky IPTV Player: nella schermata iniziale trovi il tuo <strong>codice MAC</strong>.</li>
+      <li>Inserisci qui il codice e i dati della playlist, poi salva.</li>
+      <li>Nell'app premi <strong>Aggiorna</strong> (o riavviala): la playlist compare tra quelle salvate.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Aggiungi playlist</h2>
+    <p class="hint">La password di protezione è facoltativa. Se la imposti alla prima playlist, servirà per tutte le modifiche successive su questo MAC.</p>
+
+    <form id="addForm" autocomplete="off">
+      <label for="mac">Codice MAC</label>
+      <input id="mac" class="mac" type="text" placeholder="00:1A:79:XX:XX:XX" maxlength="17" required>
+
+      <div class="tabs" role="tablist">
+        <button type="button" data-type="m3u" class="active" role="tab">Lista M3U</button>
+        <button type="button" data-type="xtream" role="tab">Xtream Codes</button>
+      </div>
+
+      <label for="name">Nome playlist</label>
+      <input id="name" type="text" maxlength="100" placeholder="Es. La mia lista" required>
+
+      <div id="m3uFields">
+        <label for="url">URL della lista M3U</label>
+        <input id="url" type="url" placeholder="http://..." >
+      </div>
+
+      <div id="xtreamFields" class="hidden">
+        <label for="server">Indirizzo server</label>
+        <input id="server" type="text" placeholder="http://host:porta">
+        <label for="username">Utente</label>
+        <input id="username" type="text">
+        <label for="xpassword">Password</label>
+        <input id="xpassword" type="password">
+      </div>
+
+      <label for="protect">Password di protezione (facoltativa)</label>
+      <input id="protect" type="password" autocomplete="new-password">
+
+      <button class="btn" type="submit">Salva playlist</button>
+      <div id="addMsg" class="msg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Elimina tutte le playlist</h2>
+    <p class="hint">Rimuove tutte le playlist associate al MAC e azzera la password di protezione.</p>
+    <form id="deleteForm" autocomplete="off">
+      <label for="delMac">Codice MAC</label>
+      <input id="delMac" class="mac" type="text" placeholder="00:1A:79:XX:XX:XX" maxlength="17" required>
+      <label for="delProtect">Password di protezione</label>
+      <input id="delProtect" type="password" autocomplete="off">
+      <button class="btn danger" type="submit">Elimina tutto</button>
+      <div id="delMsg" class="msg" role="status"></div>
+    </form>
+  </section>
+
+  <footer>Ideata e sviluppata da <em>Ettore Cammarata</em></footer>
+</main>
+
+<script>
+  // URL del backend (Cloudflare Worker). In locale si può sovrascrivere con ?api=... solo da localhost.
+  const DEFAULT_API = "https://skyiptv-config.ettorecammarata93-vetro.workers.dev";
+  const params = new URLSearchParams(location.search);
+  const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const API_BASE = (isLocal && params.get("api")) || DEFAULT_API;
+
+  const MAC_RE = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
+  let type = "m3u";
+
+  const $ = (id) => document.getElementById(id);
+
+  function formatMac(value) {
+    const hex = value.toUpperCase().replace(/[^0-9A-F]/g, "").slice(0, 12);
+    return hex.match(/.{1,2}/g)?.join(":") ?? "";
+  }
+
+  for (const input of document.querySelectorAll("input.mac")) {
+    input.addEventListener("input", () => {
+      input.value = formatMac(input.value);
+      // Tiene allineati i due campi MAC per comodità.
+      for (const other of document.querySelectorAll("input.mac"))
+        if (other !== input && !other.dataset.touched) other.value = input.value;
+    });
+    input.addEventListener("change", () => { input.dataset.touched = "1"; });
+  }
+
+  // Precompila il MAC se la pagina è stata aperta dall'app (?mac=...).
+  const macParam = formatMac(params.get("mac") || "");
+  if (MAC_RE.test(macParam)) { $("mac").value = macParam; $("delMac").value = macParam; }
+
+  for (const tab of document.querySelectorAll(".tabs button")) {
+    tab.addEventListener("click", () => {
+      type = tab.dataset.type;
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b === tab));
+      $("m3uFields").classList.toggle("hidden", type !== "m3u");
+      $("xtreamFields").classList.toggle("hidden", type !== "xtream");
+    });
+  }
+
+  function show(el, text, ok) {
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  async function call(path, body) {
+    const res = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* risposta non JSON */ }
+    if (!res.ok) throw new Error(data.error || `Errore del server (${res.status}).`);
+    return data;
+  }
+
+  $("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("addMsg");
+    const mac = formatMac($("mac").value);
+    if (!MAC_RE.test(mac)) return show(msg, "Codice MAC non valido. Formato: 00:1A:79:XX:XX:XX", false);
+
+    const playlist = { type, name: $("name").value.trim() };
+    if (type === "m3u") {
+      playlist.url = $("url").value.trim();
+      if (!/^https?:\/\//i.test(playlist.url)) return show(msg, "Inserisci un URL valido (http:// o https://).", false);
+    } else {
+      playlist.server = $("server").value.trim();
+      playlist.username = $("username").value.trim();
+      playlist.password = $("xpassword").value;
+      if (!playlist.server || !playlist.username || !playlist.password)
+        return show(msg, "Inserisci server, utente e password Xtream.", false);
+    }
+    if (!playlist.name) return show(msg, "Inserisci un nome per la playlist.", false);
+
+    const button = e.submitter;
+    button.disabled = true;
+    show(msg, "Salvataggio in corso...", true);
+    try {
+      const data = await call(`/api/device/${encodeURIComponent(mac)}/playlists`, { password: $("protect").value, playlist });
+      show(msg, `Playlist salvata (${data.count} in totale). Nell'app premi "Aggiorna" per vederla.`, true);
+      $("name").value = ""; $("url").value = ""; $("server").value = ""; $("username").value = ""; $("xpassword").value = "";
+    } catch (err) {
+      show(msg, err.message || "Connessione non riuscita.", false);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("deleteForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("delMsg");
+    const mac = formatMac($("delMac").value);
+    if (!MAC_RE.test(mac)) return show(msg, "Codice MAC non valido.", false);
+    if (!confirm(`Eliminare tutte le playlist del dispositivo ${mac}?`)) return;
+
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      await call(`/api/device/${encodeURIComponent(mac)}/delete`, { password: $("delProtect").value });
+      show(msg, "Tutte le playlist sono state eliminate.", true);
+    } catch (err) {
+      show(msg, err.message || "Connessione non riuscita.", false);
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
