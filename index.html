@@ -691,7 +691,7 @@
   // - Data: momento in cui il file è stato caricato nella release fissa di questo repo
   //   (created_at dell'asset: il caricamento con --clobber lo ricrea). Non updated_at, che
   //   cambia anche solo modificando l'etichetta.
-  // - Versione: dall'etichetta dell'asset, nel formato "<file> (versione X)".
+  // - Versione: dall'etichetta dell'asset, nel formato "<file> (versione X)" o "<file> (installer Windows, versione X)".
   // Una sola richiesta per tutte le app; se fallisce (offline, limite API) la riga non compare.
   (async () => {
     let releases;
@@ -705,7 +705,7 @@
     const assets = {};
     for (const release of releases) {
       for (const asset of release.assets) {
-        const version = (asset.label || '').match(/\(versione ([^)]+)\)$/);
+        const version = (asset.label || '').match(/versione ([^)]+)\)$/);
         assets[(release.tag_name + '/' + asset.name).toLowerCase()] = {
           date: new Date(asset.created_at),
           version: version && version[1]
